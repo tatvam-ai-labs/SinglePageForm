@@ -1,0 +1,60 @@
+'use client';
+
+/**
+ * Reveal
+ * ---------------------------------------------------------------------------
+ * Fades content upward the first time it scrolls into view, using a single
+ * shared IntersectionObserver. No animation library, ~1KB, and it degrades to
+ * "always visible" when JavaScript is off or the visitor prefers reduced motion.
+ */
+import { useEffect, useRef, type ElementType, type ReactNode } from 'react';
+
+interface RevealProps {
+  children: ReactNode;
+  /** Stagger, in milliseconds, so cards in a grid arrive one after another. */
+  delay?: number;
+  className?: string;
+  as?: ElementType;
+}
+
+export default function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: RevealProps) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+
+    // Show immediately if the browser cannot observe or motion is unwanted.
+    if (
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      node.classList.add('is-visible');
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target); // reveal once, then stop watching
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <Tag
+      ref={ref}
+      className={`reveal ${className}`}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    >
+      {children}
+    </Tag>
+  );
+}
