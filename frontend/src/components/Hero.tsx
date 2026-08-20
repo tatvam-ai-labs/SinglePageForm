@@ -58,11 +58,38 @@ const IMAGE_DARK = '#0c0203';
  *  a touch warmer than IMAGE_DARK, since it comes from a different file. */
 const IMAGE_DARK_MOBILE = '#260006';
 
+/** Guruji's portrait, shown small and circular just under the banner. */
+const GURUJI_PHOTO = '/guruji.jpg';
+
 /** Heading + event card + CTA, shared between the overlay and stacked layouts. */
 function HeroContent({ compact = false }: { compact?: boolean }) {
   return (
     <>
-      <div className="flex items-center gap-2.5">
+      {/* Phones only - the desktop overlay column is left-aligned throughout,
+          and this badge only ever reads well centred, so it would sit oddly
+          against that column rather than the stacked mobile layout it was
+          made for. */}
+      {!compact && (
+        <div className="flex flex-col items-center">
+          <p className="font-serif text-xs tracking-[0.2em] text-gold-pale/70 uppercase">Organised by</p>
+          <p className="heading-sacred mt-0.5 text-2xl leading-[1.16] text-gold-leaf sm:text-3xl">
+            Sri Rama Charity Trust
+          </p>
+
+          <div className="relative mt-3 h-48 w-48 shrink-0 overflow-hidden rounded-full border-2 border-gold/70 shadow-[0_0_16px_-3px_rgba(242,199,92,0.65)]">
+            <Image src={GURUJI_PHOTO} alt="Guru Murthy Guruji" fill sizes="192px" className="object-cover" />
+          </div>
+
+          <p className="mt-2.5 text-center">
+            <span className="block font-serif text-base italic text-gold-pale/85 sm:text-lg">Divine Presence of</span>
+            <span className="heading-sacred mt-1 block text-[1.6rem] italic leading-[1.16] text-cream sm:text-3xl">
+              Pujya Sri Gurumurthy Guruji
+            </span>
+          </p>
+        </div>
+      )}
+
+      <div className={`flex items-center gap-2.5 ${compact ? '' : 'mt-5 justify-center'}`}>
         <OmMark className={compact ? 'h-8 w-8 text-sm' : 'h-9 w-9 text-base'} />
         <span
           className={`font-serif tracking-[0.28em] text-gold-pale/80 uppercase ${
@@ -113,7 +140,9 @@ function HeroContent({ compact = false }: { compact?: boolean }) {
               {row.term}
             </dt>
             <dd
-              className={`truncate font-serif text-cream ${compact ? 'text-[0.78rem]' : 'text-sm sm:text-base'}`}
+              className={`break-words font-serif leading-snug text-cream ${
+                compact ? 'text-[0.78rem]' : 'text-[0.8rem] sm:text-base'
+              }`}
             >
               {row.detail}
             </dd>
