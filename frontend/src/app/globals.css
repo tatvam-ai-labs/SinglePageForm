@@ -34,6 +34,7 @@
   /* ----------------------------- Animations ----------------------------- */
   --animate-flicker: flicker 3.4s ease-in-out infinite;
   --animate-float-slow: float-slow 9s ease-in-out infinite;
+  --animate-rise-fade: rise-fade 8s ease-in-out infinite;
   --animate-glow-pulse: glow-pulse 4.5s ease-in-out infinite;
   --animate-spin-slow: spin 90s linear infinite;
   --animate-spin-slower: spin 140s linear infinite reverse;
@@ -53,6 +54,17 @@
 @keyframes float-slow {
   0%, 100% { transform: translateY(0) translateX(0); opacity: 0.55; }
   50%      { transform: translateY(-26px) translateX(6px); opacity: 1; }
+}
+
+/* Embers drifting up out of the dark and fading before they reach the top,
+   rather than the bob-in-place float-slow does - each span sets its own
+   --rise (how far it travels) and --peak-opacity (how bright it gets) via
+   inline style, so a dozen of them never look mechanically identical. */
+@keyframes rise-fade {
+  0%   { transform: translateY(0) scale(0.75); opacity: 0; }
+  12%  { opacity: var(--peak-opacity, 0.85); }
+  70%  { opacity: var(--peak-opacity, 0.85); }
+  100% { transform: translateY(var(--rise, -140px)) scale(1); opacity: 0; }
 }
 
 @keyframes glow-pulse {
@@ -81,6 +93,11 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes select-open {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 /* ===========================================================================
    BASE
    =========================================================================== */
@@ -90,6 +107,16 @@
     /* Sticky header + sticky register bar must not cover anchor targets. */
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
+    /* Nothing may ever scroll sideways. The viewport takes its overflow from
+       <html>, so hiding it on <body> alone is not enough - mobile Safari and
+       Chrome device emulation still hand out a horizontal scrollbar when an
+       off-canvas panel or a reveal transform reaches past the right edge.
+       `clip` clips without making <html> a scroll container, so sticky
+       positioning inside the page keeps working; `hidden` is the fallback for
+       engines that do not know `clip` yet. */
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
@@ -98,6 +125,9 @@
     font-family: var(--font-sans);
     /* Nothing may ever spill sideways on a 360px phone. */
     overflow-x: hidden;
+    overflow-x: clip;
+    width: 100%;
+    max-width: 100%;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -340,7 +370,105 @@
   }
   textarea.field-input { min-height: 7rem; resize: vertical; line-height: 1.6; }
 
-  /* Native select arrow replaced with a gold chevron. */
+  /* --- Dropdown (components/Select.tsx) ----------------------------------
+     A native <select> cannot be themed - the browser paints its own option
+     list - so every dropdown on the site is the custom listbox below. These
+     classes are global so any new dropdown picks up the same look.        */
+  .select-shell { position: relative; }
+
+  .select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: left;
+    cursor: pointer;
+    background-image: linear-gradient(180deg, #fffdf7 0%, color-mix(in srgb, var(--color-cream) 45%, #fffdf7) 100%);
+  }
+  .select-trigger .select-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .select-trigger.is-placeholder .select-value {
+    color: color-mix(in srgb, var(--color-ink-soft) 55%, transparent);
+  }
+  .select-trigger.is-open {
+    background-color: #fff;
+    border-color: var(--color-gold-bright);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 28%, transparent);
+  }
+  .select-trigger:disabled { cursor: default; }
+
+  .select-panel {
+    position: absolute;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    max-height: 15.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.4rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
+    border-radius: 0.95rem;
+    background-color: var(--color-ivory);
+    background-image:
+      radial-gradient(90% 60% at 50% 0%, rgba(212, 164, 55, 0.14) 0%, transparent 70%),
+      linear-gradient(180deg, #fffdf7 0%, var(--color-cream) 100%);
+    box-shadow: 0 22px 46px -20px rgba(91, 7, 17, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+    animation: select-open 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .select-panel.is-up {
+    top: auto;
+    bottom: calc(100% + 0.4rem);
+    transform-origin: bottom center;
+  }
+
+  .select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.65rem;
+    font-size: 0.97rem;
+    line-height: 1.35;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .select-option + .select-option { margin-top: 0.15rem; }
+  .select-option.is-empty { color: var(--color-ink-soft); font-style: italic; }
+
+  /* Hover and keyboard highlight share one look: a warm gold wash. */
+  .select-option.is-active {
+    background-color: color-mix(in srgb, var(--color-gold) 22%, transparent);
+    color: var(--color-maroon);
+  }
+
+  /* The chosen row is the temple burgundy with a gold tick. */
+  .select-option.is-selected,
+  .select-option.is-selected.is-active {
+    background-image: linear-gradient(135deg, var(--color-maroon) 0%, var(--color-burgundy) 100%);
+    color: var(--color-cream);
+    font-weight: 600;
+  }
+  .select-option.is-selected.is-empty { font-style: normal; }
+  .select-tick { height: 1.1rem; width: 1.1rem; flex-shrink: 0; color: var(--color-gold-bright); }
+
+  /* Slim gold scrollbar so long lists stay on-theme. */
+  .select-panel { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-gold) 70%, transparent) transparent; }
+  .select-panel::-webkit-scrollbar { width: 8px; }
+  .select-panel::-webkit-scrollbar-track { background: transparent; }
+  .select-panel::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--color-gold) 65%, transparent);
+    border: 2px solid transparent;
+    background-clip: content-box;
+    border-radius: 99px;
+  }
+
+  /* Any native select left in the markup still gets the gold chevron. */
   select.field-input {
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a437' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
@@ -406,18 +534,57 @@
     background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
   }
 
-  /* --- Scroll reveal (driven by IntersectionObserver in Reveal.tsx) -------- */
+  /* --- Scroll reveal (driven by IntersectionObserver in Reveal.tsx) --------
+     One easing for the whole site - a soft overshoot-free ease-out, so nothing
+     ever looks like it bounces. `reveal-left` / `reveal-right` let a column of
+     cards arrive from alternating sides; they travel further than the default
+     lift and settle out of a slight blur, which is what makes the movement read
+     as smooth rather than as a jump.                                        */
   .reveal {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translate3d(0, 28px, 0);
     transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: opacity, transform;
   }
-  .reveal.is-visible { opacity: 1; transform: none; }
+
+  .reveal-left,
+  .reveal-right {
+    /* 0.95s: the sideways travel is longer, so it needs a touch more time. */
+    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: blur(5px);
+    will-change: opacity, transform, filter;
+  }
+  .reveal-left  { transform: translate3d(-48px, 14px, 0) scale(0.975); }
+  .reveal-right { transform: translate3d(48px, 14px, 0) scale(0.975); }
+
+  .reveal-zoom {
+    transform: translate3d(0, 18px, 0) scale(0.94);
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  /* Once it has arrived, stop holding a compositor layer for it. */
+  .reveal.is-visible { will-change: auto; }
 
   @media (prefers-reduced-motion: reduce) {
-    .reveal { opacity: 1; transform: none; }
+    .reveal,
+    .reveal-left,
+    .reveal-right,
+    .reveal-zoom {
+      opacity: 1;
+      transform: none;
+      filter: none;
+      transition: none;
+    }
   }
 
   /* --- Hero entrance sequence --------------------------------------------

@@ -31,8 +31,8 @@ const DETAILS: DetailItem[] = [
   { icon: '📅', label: 'Date', lines: DATE_LINES },
   { icon: '🕐', label: 'Reporting Time', lines: [eventConfig.reportingTime] },
   { icon: '🛕', label: 'Parayana Time', lines: [eventConfig.parayanaStartTime] },
-  { icon: '📍', label: 'Venue', lines: [eventConfig.venue.name, 'Hyderabad'] },
-  { icon: '📖', label: 'Language', lines: ['Telugu / Sanskrit', "(Your Choice)"] },
+  { icon: '📍', label: 'Venue', lines: [eventConfig.venue.name, 'Bengaluru'] },
+  { icon: '📖', label: 'Language', lines: ['Hindi / English / Kannada', '(Your Choice)'] },
   { icon: '👗', label: 'Dress Code', lines: ['Traditional', '(Saree / Dhoti)'] },
   { icon: '☎', label: 'Contact', lines: [], phones: [eventConfig.contact.phone1, eventConfig.contact.phone2] },
 ];
@@ -41,7 +41,7 @@ export default function EventDetails() {
   return (
     <section
       id="event-details"
-      className="section relative !py-16 md:!py-24"
+      className="section relative !py-9 sm:!py-10 md:!py-16 lg:!py-24"
       /* The parchment artwork is a frame, not a picture: cream texture, gold
          rules along all four edges, and a corner mandala. `100% 100%` stretches
          it to the section exactly, so those rules stay pinned to the real
@@ -61,10 +61,19 @@ export default function EventDetails() {
         <SectionHeading title="EVENT DETAILS" />
 
         <Reveal>
-          <div className="relative px-3 py-4 sm:px-6">
-            <div className="grid grid-cols-2 gap-y-9 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 lg:gap-x-2 lg:divide-x lg:divide-gold/25">
-              {DETAILS.map((item) => (
-                <div key={item.label} className="flex flex-col items-center gap-3 px-2 text-center">
+          <div className="relative px-3 py-2 sm:px-6 sm:py-4">
+            <div className="grid grid-cols-3 gap-y-8 sm:gap-y-9 md:grid-cols-4 lg:grid-cols-7 lg:gap-x-2 lg:divide-x lg:divide-gold/25">
+              {DETAILS.map((item, index) => (
+                <div
+                  key={item.label}
+                  className={`flex flex-col items-center gap-3 px-2 text-center ${
+                    // 7 items over 3 columns leaves the last one alone in its row;
+                    // starting it in the middle column centres it instead of
+                    // pinning it to the left. md+ switches to 4/7 columns, where
+                    // it lands naturally, so this only matters below md.
+                    index === DETAILS.length - 1 ? 'col-start-2 md:col-start-auto' : ''
+                  }`}
+                >
                   <span
                     className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-gold/50 bg-gradient-to-br from-cream to-ivory text-2xl shadow-sm"
                     aria-hidden="true"

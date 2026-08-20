@@ -136,7 +136,7 @@ May Sri Lalithambika shower Her divine grace upon you and your family.<br><br>
               { term: 'Registration ID', detail: registration.registrationId, highlight: true },
               { term: 'Participant', detail: registration.fullName },
               { term: 'Date', detail: dateLabel },
-              { term: 'Venue', detail: `${eventConfig.venue.name}, Hyderabad` },
+              { term: 'Venue', detail: `${eventConfig.venue.name}, Bengaluru` },
             ].map((row) => (
               <div key={row.term} className="flex items-baseline justify-between gap-4 py-3">
                 <dt className="shrink-0 text-[0.65rem] font-semibold tracking-[0.16em] text-gold/75 uppercase">

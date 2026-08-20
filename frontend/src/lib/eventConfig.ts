@@ -31,18 +31,20 @@ export const eventConfig = {
 
   /* ------------------------------- Venue -------------------------------- */
   venue: {
-    name: 'RBT Ground',
+    name: 'RBI Layout, J.P. Nagar', // TODO: [VENUE / HALL NAME]
     addressLines: [
-      'RBT Ground, Beside Community Hall', // TODO: [FULL VENUE ADDRESS]
-      'Kukatpally, Hyderabad - 500072',
+      'VHQJ+J96, 9th Cross Rd, 2nd Stage',
+      'RBI Layout, JP Nagar 7th Phase, J. P. Nagar',
+      'Bengaluru, Karnataka 560078',
     ],
-    city: 'Hyderabad, Telangana',
-    landmark: 'Opposite JNTU Metro Station', // TODO: [LANDMARK]
+    city: 'Bengaluru, Karnataka',
+    landmark: '', // TODO: [LANDMARK]
     parking: 'Free parking available inside the grounds', // TODO: [DETAILS]
-    metro: 'JNTU College Metro Station (Red Line)', // TODO: [METRO STATION]
-    busStop: 'JNTU Bus Stop', // TODO: [BUS STOP]
+    metro: '', // TODO: [NEAREST METRO STATION]
+    busStop: '', // TODO: [NEAREST BUS STOP]
     // Used for the "Get Directions" buttons and the embedded map.
-    mapQuery: 'RBT Ground, Hyderabad, Telangana',
+    mapQuery:
+      'VHQJ+J96, 9th Cross Rd, 2nd Stage, RBI Layout, JP Nagar 7th Phase, J. P. Nagar, Bengaluru, Karnataka 560078',
     // Optional venue photograph placed in /public (e.g. '/venue.jpg').
     photo: '',
   },
@@ -65,13 +67,13 @@ export const eventConfig = {
   /* --------------------------- Form settings ---------------------------- */
   // Fallbacks - overridden by GET /api/event-config when the API is reachable.
   sittingOptions: ['Batch 1', 'Batch 2', 'Batch 3', 'No Preference'],
-  languageOptions: ['Telugu', 'Sanskrit', 'English Transliteration', 'Other'],
+  languageOptions: ['Hindi', 'English', 'Kannada'],
   attendanceOptions: ['Yes, I will attend', 'Not Sure', 'Unable to Attend'],
   minParticipants: 1,
   maxParticipants: 20,
-  // Only turn this on if the organisers genuinely need an ID reference. When it
-  // is on, the form explains why the information is being collected.
-  idProofRequired: false,
+  // Voter ID / ID proof is mandatory for venue entry verification; the form
+  // explains why the information is being collected.
+  idProofRequired: true,
 
   /**
    * Optional hero painting/photograph of the Goddess. Drop the file in /public
@@ -87,14 +89,14 @@ export const eventConfig = {
    * so the gallery always looks complete even before the photos arrive.
    */
   gallery: [
-    { id: 1, caption: 'Sri Lalitha Mahatripurasundari', art: 'devi', src: '' },
-    { id: 2, caption: 'Deepa Aradhana', art: 'lamps', src: '' },
-    { id: 3, caption: 'Group Parayana', art: 'parayana', src: '' },
-    { id: 4, caption: 'Sri Chakra Archana', art: 'srichakra', src: '' },
-    { id: 5, caption: 'Pushpa Alankaram', art: 'flowers', src: '' },
-    { id: 6, caption: 'Temple Mandapam', art: 'temple', src: '' },
-    { id: 7, caption: 'Kumkuma Archana', art: 'kumkuma', src: '' },
-    { id: 8, caption: 'Maha Prasadam Seva', art: 'prasadam', src: '' },
+    { id: 1, caption: 'Sri Lalitha Mahatripurasundari', art: 'devi', src: '/gallary1.png' },
+    { id: 2, caption: 'Deepa Aradhana', art: 'lamps', src: '/gallary2.png' },
+    { id: 3, caption: 'Group Parayana', art: 'parayana', src: '/gallary3.png' },
+    { id: 4, caption: 'Sri Chakra Archana', art: 'srichakra', src: '/gallary4.png' },
+    { id: 5, caption: 'Pushpa Alankaram', art: 'flowers', src: '/gallary5.png' },
+    { id: 6, caption: 'Temple Mandapam', art: 'temple', src: '/gallary6.png' },
+    { id: 7, caption: 'Kumkuma Archana', art: 'kumkuma', src: '/gallary7.png' },
+    { id: 8, caption: 'Maha Prasadam Seva', art: 'prasadam', src: '/gallary8.png' },
   ],
   // Optional external album (Google Photos / Drive). Leave empty to hide.
   morePhotosUrl: '',
@@ -128,7 +130,7 @@ export function buildWhatsAppShareText(): string {
     '',
     `📅 Date: ${eventConfig.eventDateLabel}`,
     `🕐 Time: ${eventConfig.eventTimeLabel}`,
-    `📍 Venue: ${eventConfig.venue.name}, Hyderabad`,
+    `📍 Venue: ${eventConfig.venue.name}, Bengaluru`,
     '',
     'Join us for this divine gathering.',
     eventConfig.siteUrl,

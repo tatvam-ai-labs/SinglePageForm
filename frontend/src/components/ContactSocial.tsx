@@ -3,11 +3,29 @@
  * ---------------------------------------------------------------------------
  * Tap-to-call, WhatsApp and email actions, followed by the social circles.
  * Every external link opens in a new tab with rel="noopener".
+ *
+ * Two supplied artworks carry the section, each cut for its screen shape:
+ *
+ *   connectWithUs.png        2172 x 724  - laptops and desktops (lg and up).
+ *                            Wide, with the diya and lotus on the right.
+ *   connectWithUsMobile.png   941 x 1672 - phones and tablets (below lg).
+ *                            Upright, with the lamp low in the frame and the
+ *                            top two thirds left open for the text.
+ *
+ * Nothing is framed
+ * on top of it - there is no card and no outline - the ways to reach the
+ * organisers simply sit on the open maroon at the left, and FOLLOW US sits
+ * under the lamp on the right. The section's height is held near the
+ * artwork's own proportions so the lamp is never blown up and cropped.
  */
+import Image from 'next/image';
 import { eventConfig, telHref, whatsappContactUrl } from '@/lib/eventConfig';
-import SectionHeading from './SectionHeading';
 import Reveal from './Reveal';
-import { Diya, TempleBorder, GoldenParticles } from './Ornaments';
+import { GoldenParticles, Lotus } from './Ornaments';
+
+/** Wide artwork (2172 x 724) and its upright counterpart (941 x 1672). */
+const ARTWORK_WIDE = '/connectWithUs.png';
+const ARTWORK_TALL = '/connectWithUsMobile.png';
 
 const SOCIALS = [
   {
@@ -32,90 +50,228 @@ const SOCIALS = [
   },
 ];
 
-export default function ContactSocial() {
+const ICONS = {
+  phone:
+    'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.5.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.2.2 2.4.57 3.5a1 1 0 0 1-.25 1l-2.2 2.3Z',
+  mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm.9 2 7.1 5.1L19.1 7H4.9ZM19 9.5l-7 5-7-5V17h14V9.5Z',
+};
+
+const CONTACT_ROWS = [
+  {
+    icon: ICONS.phone,
+    hint: 'Phone',
+    label: eventConfig.contact.phone1,
+    href: telHref(eventConfig.contact.phone1),
+  },
+  {
+    icon: ICONS.phone,
+    hint: 'Phone',
+    label: eventConfig.contact.phone2,
+    href: telHref(eventConfig.contact.phone2),
+  },
+  {
+    icon: ICONS.mail,
+    hint: 'Email',
+    label: eventConfig.contact.email,
+    href: `mailto:${eventConfig.contact.email}`,
+  },
+];
+
+/**
+ * The three actions share one size. Below lg they are deliberately small so all
+ * three sit on a single line even on a 360px phone; from lg they return to the
+ * site's usual 52px pill.
+ */
+const SMALL_BTN =
+  '!min-h-10 shrink-0 !gap-1.5 !px-3 !text-[0.55rem] whitespace-nowrap lg:!min-h-12 lg:!gap-2 lg:!px-7 lg:!text-[0.7rem]';
+const BTN_ICON = 'h-3.5 w-3.5 lg:h-4 lg:w-4';
+
+/** Gold hairline with a centred lotus, above the title and above FOLLOW US. */
+function Flourish({ className = '', wide = false }: { className?: string; wide?: boolean }) {
   return (
-    <section id="contact" className="section relative bg-temple !py-0">
-      <TempleBorder className="opacity-70" />
-      <GoldenParticles className="opacity-60" />
-      <div className="absolute inset-0 bg-kolam opacity-40" aria-hidden="true" />
+    <div className={`flex items-center gap-2.5 text-gold/70 ${className}`} aria-hidden="true">
+      <span className={`h-px bg-gradient-to-r from-transparent to-current ${wide ? 'flex-1' : 'w-10 sm:w-16'}`} />
+      <Lotus className="h-4 w-7 shrink-0 text-gold" />
+      <span className={`h-px bg-gradient-to-l from-transparent to-current ${wide ? 'flex-1' : 'w-10 sm:w-16'}`} />
+    </div>
+  );
+}
 
-      <div className="shell relative py-16 md:py-24">
-        <SectionHeading
-          title="CONTACT US"
-          tone="dark"
-          subtitle="For registration or event-related queries, please contact:"
+export default function ContactSocial() {
+  /*
+   * The base colour is sampled from the bottom edge of the upright artwork
+   * (#120000). On phones that artwork stops short of the foot to leave room for
+   * the fixed "Register Now" bar, and burgundy-deep behind the strip was much
+   * lighter than the artwork - which read as a grey gap under the social
+   * circles. Matching the two makes the seam invisible.
+   */
+  return (
+    <section id="contact" className="relative overflow-hidden bg-[#120000]">
+      {/* Phones and tablets - the upright artwork. Anchored right of centre so
+          the lamp and the lotus beside it both stay inside the frame once
+          `cover` trims the sides, and to the bottom so that on tablets - where
+          the file is wide enough to be cropped vertically - the lamp lifts
+          clear of the FOLLOW US block instead of sitting under it. On phones
+          the box already matches the file's ratio, so the vertical anchor
+          makes no difference there. On phones the box also stops short of the
+          foot, where the fixed "Register Now" bar sits, so the lamp is never cut
+          in half by it. */}
+      <div className="absolute inset-0 lg:hidden">
+        <Image
+          src={ARTWORK_TALL}
+          alt=""
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className="object-cover object-[82%_bottom]"
         />
-
-        <Reveal className="mx-auto max-w-2xl">
-          <div className="sacred-card-dark gold-frame p-6 sm:p-8">
-            <ul className="space-y-3">
-              {[
-                { icon: '☎', label: eventConfig.contact.phone1, href: telHref(eventConfig.contact.phone1) },
-                { icon: '☎', label: eventConfig.contact.phone2, href: telHref(eventConfig.contact.phone2) },
-                { icon: '✉', label: eventConfig.contact.email, href: `mailto:${eventConfig.contact.email}` },
-              ].map((row) => (
-                <li key={row.label}>
-                  <a
-                    href={row.href}
-                    className="flex items-center gap-3.5 rounded-xl border border-gold/25 bg-burgundy-deep/40 px-4 py-3.5 transition-all duration-300 hover:border-gold/70 hover:bg-burgundy-deep/70"
-                  >
-                    <span className="text-xl text-gold" aria-hidden="true">
-                      {row.icon}
-                    </span>
-                    <span className="break-all font-serif text-lg text-cream">{row.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
-              <a href={telHref(eventConfig.contact.phone1)} className="btn btn-gold w-full !text-[0.7rem]">
-                📞 Call
-              </a>
-              <a
-                href={whatsappContactUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline-light w-full !text-[0.7rem]"
-              >
-                💬 WhatsApp
-              </a>
-              <a href={`mailto:${eventConfig.contact.email}`} className="btn btn-outline-light w-full !text-[0.7rem]">
-                ✉ Email
-              </a>
-            </div>
-          </div>
-        </Reveal>
-
-        {/* ----------------------------- Follow us ----------------------------- */}
-        <Reveal className="mt-14 text-center" delay={120}>
-          <h3 className="heading-sacred text-lg text-gold-leaf sm:text-xl">FOLLOW US</h3>
-          <div className="mt-6 flex items-center justify-center gap-4">
-            {SOCIALS.map((social) => (
-              <a
-                key={social.name}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={social.name}
-                className="grid h-13 w-13 place-items-center rounded-full border border-gold/45 bg-burgundy-deep/50 p-3.5 text-gold-pale transition-all duration-300 hover:-translate-y-1 hover:border-gold-bright hover:text-gold-bright hover:shadow-[0_0_22px_-6px_rgba(242,199,92,0.8)]"
-              >
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
-                  <path d={social.path} />
-                </svg>
-              </a>
-            ))}
-          </div>
-        </Reveal>
-
-        <Reveal className="mt-12 flex justify-center gap-8" delay={200}>
-          <Diya className="h-12 w-12" />
-          <Diya className="h-12 w-12" />
-          <Diya className="h-12 w-12" />
-        </Reveal>
       </div>
+      {/* Laptops and desktops - the wide artwork. */}
+      <Image
+        src={ARTWORK_WIDE}
+        alt=""
+        fill
+        loading="lazy"
+        sizes="100vw"
+        className="hidden object-cover object-[70%_center] lg:block"
+      />
 
-      <TempleBorder flip className="opacity-70" />
+      {/* Scrim: on phones the upright artwork already leaves its upper half
+          dark and open, so it only needs a light wash to steady the text; on
+          wide screens the wash sits across the left so the lamp stays bright. */}
+      <div
+        className="absolute inset-0 bg-burgundy-deep/45 lg:bg-gradient-to-r lg:from-burgundy-deep/85 lg:via-burgundy-deep/40 lg:to-transparent"
+        aria-hidden="true"
+      />
+
+      <GoldenParticles />
+
+      {/* Phones and tablets: the viewport minus the 69px fixed header, so the
+          header and the whole section are on screen together. The 46rem floor is
+          for SE-class phones only - below that height the lamp band and the text
+          cannot both fit, so the section keeps its composition and scrolls a
+          little instead of overlapping. The text block is
+          sized to finish above the artwork's lamp band (63-85% of the frame) and
+          FOLLOW US to begin below it, and on phones the foot reserves room for
+          the fixed "Register Now" bar. On wide screens the minimum height keeps
+          the section near the wide artwork's own 3:1 shape, which stops `cover`
+          from enlarging its lamp. The height is set rather than just a minimum,
+          because the column inside shares it out by percentage - and a
+          percentage basis is ignored when the parent height is indefinite. */}
+      <div className="relative mx-auto flex h-[max(calc(100svh-69px),46rem)] w-full max-w-[86rem] flex-col px-5 py-6 md:px-10 lg:h-auto lg:min-h-[clamp(32rem,40vw,38rem)] lg:py-14">
+        <div className="flex flex-1 flex-col justify-between lg:grid lg:flex-none lg:grid-cols-2 lg:items-stretch lg:gap-10">
+          {/* ------------------- Left: how to reach the organisers ------------------- */}
+          {/* basis-[56%] is the band above the lamp (the artwork puts its lamp at
+              63% of a box that is itself ~90% of the section on phones). Inside
+              it the heading, the rows and the buttons are spaced apart rather
+              than stacked with fixed margins, so a taller phone widens the gaps
+              instead of leaving one empty band above the flame. Tablets get a
+              smaller share (42%) because there the file is cropped vertically and
+              its lamp band starts higher up the frame. */}
+          <div className="flex shrink-0 basis-[56%] flex-col justify-between gap-3 text-center md:basis-[42%] lg:basis-auto lg:justify-center lg:gap-0 lg:text-left">
+            <Reveal>
+              <Flourish className="justify-center lg:justify-start" />
+              <h2 className="heading-sacred mt-4 text-xl text-gold-leaf sm:text-2xl md:text-3xl lg:text-[2.4rem]">
+                Connect With Us
+              </h2>
+              <p className="mt-2 font-serif text-sm leading-relaxed text-gold-pale/85 sm:text-base md:text-lg lg:mt-3 lg:text-xl">
+                We are here to help you join the sacred gathering.
+              </p>
+            </Reveal>
+
+            <Reveal delay={90} className="lg:mt-8">
+              <ul className="mx-auto max-w-[25rem] space-y-3.5 lg:mx-0 lg:space-y-3">
+                {CONTACT_ROWS.map((row) => (
+                  <li key={row.label}>
+                    <a
+                      href={row.href}
+                      className="group flex items-center gap-3 rounded-2xl border border-gold/25 bg-burgundy-deep/40 px-3.5 py-2.5 text-left transition-all duration-300 hover:border-gold/70 hover:bg-burgundy-deep/70 lg:gap-4 lg:px-4"
+                    >
+                      <span
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-gold/50 bg-burgundy/40 text-gold transition-colors duration-300 group-hover:border-gold-bright group-hover:text-gold-bright lg:h-11 lg:w-11"
+                        aria-hidden="true"
+                      >
+                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+                          <path d={row.icon} />
+                        </svg>
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[0.6rem] font-semibold tracking-[0.16em] text-gold/70 uppercase lg:text-[0.68rem]">
+                          {row.hint}
+                        </span>
+                        <span className="block break-all font-serif text-base leading-snug text-cream lg:text-xl">
+                          {row.label}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            {/* All three on one line below lg: small pills, tight padding and a
+                0.55rem label, which is what lets them fit a 360px phone without
+                wrapping. Full size again from lg. */}
+            <Reveal delay={140}>
+              <div className="flex flex-nowrap items-center justify-center gap-2 lg:mt-6 lg:flex-wrap lg:justify-start lg:gap-2.5">
+                <a href={telHref(eventConfig.contact.phone1)} className={`btn btn-gold ${SMALL_BTN}`}>
+                  <svg viewBox="0 0 24 24" className={BTN_ICON} fill="currentColor" aria-hidden="true">
+                    <path d={ICONS.phone} />
+                  </svg>
+                  Call Now
+                </a>
+                <a
+                  href={whatsappContactUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`btn btn-outline-light ${SMALL_BTN}`}
+                >
+                  <svg viewBox="0 0 24 24" className={BTN_ICON} fill="currentColor" aria-hidden="true">
+                    <path d={SOCIALS[0].path} />
+                  </svg>
+                  WhatsApp
+                </a>
+                <a
+                  href={`mailto:${eventConfig.contact.email}`}
+                  className={`btn btn-outline-light ${SMALL_BTN}`}
+                >
+                  <svg viewBox="0 0 24 24" className={BTN_ICON} fill="currentColor" aria-hidden="true">
+                    <path d={ICONS.mail} />
+                  </svg>
+                  Email Us
+                </a>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* --------------- Right: FOLLOW US, under the lamp the artwork puts here ---
+              The lamp occupies the upper part of this half, so the circles are
+              held at the foot of the column, clear of it. */}
+          <Reveal delay={160} className="mt-4 flex flex-col justify-end lg:mt-0">
+            <div className="mx-auto w-full max-w-[22rem] text-center">
+              <Flourish wide className="hidden sm:flex" />
+              <h3 className="heading-sacred text-center text-sm text-gold-leaf sm:mt-4 sm:text-lg">Follow Us</h3>
+
+              <div className="mt-3 flex items-center justify-center gap-2.5 sm:mt-4 sm:gap-4 lg:mt-5">
+                {SOCIALS.map((social) => (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.name}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-gold/45 bg-burgundy-deep/55 text-gold-pale backdrop-blur-[2px] transition-all duration-300 hover:-translate-y-1 hover:border-gold-bright hover:text-gold-bright hover:shadow-[0_0_22px_-6px_rgba(242,199,92,0.8)] sm:h-11 sm:w-11 lg:h-12 lg:w-12"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+                      <path d={social.path} />
+                    </svg>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
     </section>
   );
 }

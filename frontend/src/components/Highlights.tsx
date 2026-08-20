@@ -1,26 +1,42 @@
 /**
  * Highlights
  * ---------------------------------------------------------------------------
- * The supplied artwork (public/eventHeightLight.png) is the complete
- * background: the temple photograph with its scalloped gold edge on the left,
- * the deep maroon ground, and the mandala watermarks down the right. Nothing
- * is cropped out of it and no colour is painted over it - the heading and the
- * four highlight cards are simply laid on top, in the open maroon region the
- * artwork leaves between the scallop and the mandalas.
+ * Two supplied artworks, one per screen shape:
  *
- * The image is locked to its own ratio so it is never cropped or letterboxed.
- * On phones that strip is only ~210px tall - far too short to hold the cards -
- * so there the cards flow beneath it, over the same artwork used as a cover
- * background, which keeps the mandalas visible behind them.
+ *   eventHeightLight.png            1675 x 939  - laptops/desktops (lg+).
+ *                                   Landscape: the scalloped temple photo on
+ *                                   the left, open maroon and the mandala
+ *                                   watermarks on the right, where the
+ *                                   heading and cards sit.
+ *   eventHeightLightSmallScreen.png  941 x 1672 - phones/tablets (below lg).
+ *                                   Upright: the same scalloped photo across
+ *                                   the top, then a tall plain maroon field
+ *                                   below it - mandala corners right at its
+ *                                   foot, far past anything a phone screen
+ *                                   needs.
+ *
+ * That tall maroon field is the same trap the About section hit: showing the
+ * artwork whole (object-contain, its own ratio) rendered nearly a thousand
+ * pixels of empty maroon before the cards ever started. Here the crop is
+ * tuned to the photo's actual scallop (941:850 keeps its lowest point with a
+ * little margin), and the cards sit right after on a flat maroon sampled from
+ * the same artwork, rather than re-stretching the tall image a second time.
  */
 import Image from 'next/image';
 import Reveal from './Reveal';
 import { Lotus } from './Ornaments';
 import { IconDiya, IconNamaste, IconGroup, IconPrasadam } from './HighlightIcons';
 
-/** The artwork, used whole - 1675 x 939. */
+/** Wide artwork for laptops/desktops. */
 const ARTWORK = '/eventHeightLight.png';
 const ARTWORK_RATIO = '1675 / 939';
+
+/** Upright counterpart for phones/tablets - same scalloped photo up top. */
+const ARTWORK_MOBILE = '/eventHeightLightSmallScreen.png';
+
+/** Sampled from the mobile artwork's own maroon field, just past the
+ *  scallop, so the cards' panel continues it without a seam. */
+const MAROON_FIELD = '#55010a';
 
 const HIGHLIGHTS = [
   { Icon: IconDiya, title: 'Divine Atmosphere', text: 'Lamps, flowers and the sound of the Sahasranamam.' },
@@ -51,7 +67,7 @@ function Flourish({ withLotus = false }: { withLotus?: boolean }) {
 function HighlightsContent({ compact = false }: { compact?: boolean }) {
   return (
     <>
-      <div className="text-center">
+      <Reveal className="text-center">
         <Flourish withLotus />
         <h2
           className={`heading-sacred text-gold-leaf ${
@@ -60,55 +76,74 @@ function HighlightsContent({ compact = false }: { compact?: boolean }) {
         >
           Event Highlights
         </h2>
-        <div className={compact ? 'mt-4' : 'mt-4'}>
+        <div className="mt-4">
           <Flourish />
         </div>
-      </div>
+      </Reveal>
 
-      <div className={`grid gap-5 sm:grid-cols-2 ${compact ? 'mt-9 xl:mt-10 xl:gap-6' : 'mt-9'}`}>
-        {HIGHLIGHTS.map(({ Icon, title, text }) => (
-          <article
+      {/* The cards arrive from alternating sides - odd ones from the left, even
+          ones from the right - staggered so they follow one another instead of
+          landing together. On the two-column layout that reads as each column
+          sliding in from its own edge. */}
+      <div className={`grid sm:grid-cols-2 ${compact ? 'mt-9 gap-5 xl:mt-10 xl:gap-6' : 'mt-7 gap-3.5'}`}>
+        {HIGHLIGHTS.map(({ Icon, title, text }, index) => (
+          /* The reveal lives on the wrapper and the hover treatment on the card
+             itself: a Tailwind `transition-*` utility on the same element would
+             override the reveal's own transition and the slide would snap. */
+          <Reveal
             key={title}
-            className={`h-full rounded-2xl border border-gold/35 transition-colors duration-500 hover:border-gold/60 ${
-              compact ? 'p-5 xl:p-6' : 'p-6'
-            }`}
+            from={index % 2 === 0 ? 'left' : 'right'}
+            delay={index * 130}
+            className="h-full"
           >
-            <div className="flex items-center gap-3.5">
-              <Icon className={compact ? 'h-14 w-14 shrink-0 text-gold xl:h-16 xl:w-16' : 'h-16 w-16 shrink-0 text-gold'} />
-              <h3
-                className={`font-display font-semibold leading-snug tracking-[0.08em] text-gold-bright uppercase ${
-                  compact ? 'text-[0.95rem] xl:text-[1.08rem]' : 'text-[1.05rem]'
-                }`}
-              >
-                {title}
-              </h3>
-            </div>
-            <p
-              className={`leading-relaxed text-cream/80 ${
-                compact ? 'mt-3.5 text-[0.92rem] xl:text-[1.02rem]' : 'mt-4 text-[1rem]'
+            <article
+              className={`group h-full rounded-2xl border border-gold/35 transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)] ${
+                compact ? 'p-5 xl:p-6' : 'p-3.5'
               }`}
             >
-              {text}
-            </p>
-          </article>
+              <div className={`flex items-center ${compact ? 'gap-3.5' : 'gap-3'}`}>
+                <Icon
+                  className={`shrink-0 text-gold transition-transform duration-500 group-hover:scale-105 ${
+                    compact ? 'h-14 w-14 xl:h-16 xl:w-16' : 'h-10 w-10'
+                  }`}
+                />
+                <h3
+                  className={`font-display font-semibold leading-snug tracking-[0.08em] text-gold-bright uppercase ${
+                    compact ? 'text-[0.95rem] xl:text-[1.08rem]' : 'text-[0.85rem]'
+                  }`}
+                >
+                  {title}
+                </h3>
+              </div>
+              <p
+                className={`leading-relaxed text-cream/80 ${
+                  compact ? 'mt-3.5 text-[0.92rem] xl:text-[1.02rem]' : 'mt-1 text-[0.78rem]'
+                }`}
+              >
+                {text}
+              </p>
+            </article>
+          </Reveal>
         ))}
       </div>
     </>
   );
 }
 
-/** The fixed header is 69px tall; the section fills whatever is left. */
-const VIEWPORT_MINUS_HEADER = 'calc(100svh - 69px)';
+/** The fixed header is 69px tall. The section used to fill everything left
+ *  below it, which left a lot of empty maroon under the cards on tall screens,
+ *  so it is now capped: it takes 80% of that space and never grows past 640px. */
+const SECTION_HEIGHT = 'clamp(580px, calc((100svh - 69px) * 0.8), 660px)';
 
 export default function Highlights() {
   return (
     <section id="highlights" className="relative">
-      {/* --------- md and up: fills the viewport beneath the header ---------
+      {/* --------- lg and up: fills the viewport beneath the header ---------
           Height is driven by the viewport rather than the artwork's ratio, so
           `cover` is used: it fills that height edge to edge with no letterbox
           and no colour painted behind. The trim it takes comes off the far
           left and right, which is why the content sits well inside them. */}
-      <div className="relative hidden md:block" style={{ height: VIEWPORT_MINUS_HEADER }}>
+      <div className="relative hidden lg:block" style={{ height: SECTION_HEIGHT }}>
         <Image
           src={ARTWORK}
           alt="Devotees seated before the decorated shrine, surrounded by lit oil lamps"
@@ -120,39 +155,34 @@ export default function Highlights() {
 
         {/* Between the scallop and the mandala watermarks, so it covers neither. */}
         <div className="absolute inset-y-0 right-[8%] flex w-[50%] flex-col justify-center">
-          <Reveal>
-            <HighlightsContent compact />
-          </Reveal>
+          <HighlightsContent compact />
         </div>
       </div>
 
-      {/* --------- Phones: the artwork whole, then the cards beneath ---------
-          At 375px the strip is only ~210px tall, far too short to hold the
-          cards, so they follow it over the same artwork as a cover background
-          - which keeps the maroon and mandalas behind them. */}
-      <div className="md:hidden">
-        <div className="relative w-full" style={{ aspectRatio: ARTWORK_RATIO }}>
+      {/* --------- Phones/tablets: just the scallop, then the cards -----------
+          Cropped to 941:850 - the photo's scalloped edge, including its
+          lowest point - rather than the artwork's own 941:1672 shape, which
+          would show its entire near-empty maroon field before the cards. */}
+      <div className="lg:hidden" style={{ backgroundColor: MAROON_FIELD }}>
+        <div className="relative w-full" style={{ aspectRatio: '941 / 850' }}>
           <Image
-            src={ARTWORK}
+            src={ARTWORK_MOBILE}
             alt="Devotees seated before the decorated shrine, surrounded by lit oil lamps"
             fill
             loading="eager"
             sizes="100vw"
-            className="object-contain"
+            className="object-cover object-top"
+          />
+          {/* Fades the crop's lower edge into MAROON_FIELD, so the cards
+              below pick up as a continuation, not a new block. */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-16"
+            style={{ background: `linear-gradient(to bottom, transparent, ${MAROON_FIELD})` }}
+            aria-hidden="true"
           />
         </div>
-        <div
-          style={{
-            backgroundImage: `url(${ARTWORK})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center right',
-          }}
-        >
-          <div className="shell py-12">
-            <Reveal>
-              <HighlightsContent />
-            </Reveal>
-          </div>
+        <div className="shell -mt-px py-12">
+          <HighlightsContent />
         </div>
       </div>
     </section>

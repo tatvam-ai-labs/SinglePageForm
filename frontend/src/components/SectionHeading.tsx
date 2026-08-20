@@ -12,14 +12,16 @@ interface SectionHeadingProps {
   subtitle?: string;
   /** 'dark' for burgundy sections, 'light' for ivory ones. */
   tone?: 'light' | 'dark';
+  /** Tighter bottom margin on phones only, for a section that must fit one viewport there. */
+  compact?: boolean;
   id?: string;
 }
 
-export default function SectionHeading({ title, subtitle, tone = 'light', id }: SectionHeadingProps) {
+export default function SectionHeading({ title, subtitle, tone = 'light', compact = false, id }: SectionHeadingProps) {
   const isDark = tone === 'dark';
 
   return (
-    <Reveal className="mb-10 text-center md:mb-14">
+    <Reveal className={`text-center ${compact ? 'mb-2.5 sm:mb-10 md:mb-14' : 'mb-10 md:mb-14'}`}>
       <h2
         id={id}
         className={`heading-sacred text-2xl sm:text-3xl md:text-[2.6rem] ${

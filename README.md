@@ -56,7 +56,7 @@ live in **`backend/.env`** and are served to the form at runtime via
 
 ```
 SITTING_OPTIONS=Batch 1|Batch 2|Batch 3|No Preference
-LANGUAGE_OPTIONS=Telugu|Sanskrit|English Transliteration|Other
+LANGUAGE_OPTIONS=Hindi|English|Kannada
 ATTENDANCE_OPTIONS=Yes, I will attend|Not Sure|Unable to Attend
 MAX_PARTICIPANTS=20
 ```
@@ -152,10 +152,11 @@ is then dropped automatically on the next boot.
 - **No personal data in URLs.** Everything travels in POST bodies.
 - **Nothing is public.** There is no endpoint that lists registrations without
   the admin key.
-- **Minimal collection.** The ID field is optional by default. Turn it on with
-  `ID_PROOF_REQUIRED=true` only if the organisers genuinely need it - the form
-  then explains why it is being collected. The site never asks anyone to upload
-  a photograph of an identity document.
+- **Minimal collection.** The ID field is required (`ID_PROOF_REQUIRED=true`)
+  because the organisers verify entry at the venue, and the form says so right
+  under the field. Set it to `false` for an event that does not need it. The
+  site only ever asks for a reference number - never a photograph of an
+  identity document.
 - **Abuse controls.** Per-IP rate limiting, a honeypot field, and a 32kb body
   cap. Helmet sets the security headers.
 - **IP addresses are hashed** with `IP_HASH_SALT`, never stored raw.

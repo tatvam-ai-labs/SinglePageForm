@@ -36,18 +36,18 @@ const inter = Inter({
    SEO + WhatsApp / Open Graph preview
    ------------------------------------------------------------------------- */
 const description =
-  'Register for Sri Lalitha Sahasranama Parayana Mahotsavam in Hyderabad. View event details, venue, timings and participation information.';
+  'Register for Sri Lalitha Sahasranama Parayana Mahotsavam in Bengaluru. View event details, venue, timings and participation information.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(eventConfig.siteUrl),
-  title: 'Sri Lalitha Sahasranama Parayana Registration | Hyderabad',
+  title: 'Sri Lalitha Sahasranama Parayana Registration | Bengaluru',
   description,
   keywords: [
     'Lalitha Sahasranama',
     'Parayana',
     'Sri Lalitha Sahasranama Parayana Mahotsavam',
-    'Hyderabad',
-    'RBT Ground',
+    'Bengaluru',
+    'J.P. Nagar',
     'Devotional event registration',
     'Lalitha Sahasranamam chanting',
   ],
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: eventConfig.siteUrl,
     siteName: `${eventConfig.title} ${eventConfig.titleLine2}`,
-    title: 'Sri Lalitha Sahasranama Parayana Mahotsavam | Hyderabad',
+    title: 'Sri Lalitha Sahasranama Parayana Mahotsavam | Bengaluru',
     description,
     // src/app/opengraph-image.png is picked up automatically by Next.js as the
     // preview card WhatsApp and Facebook display. Regenerate it with
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sri Lalitha Sahasranama Parayana Mahotsavam | Hyderabad',
+    title: 'Sri Lalitha Sahasranama Parayana Mahotsavam | Bengaluru',
     description,
   },
   robots: { index: true, follow: true },
@@ -96,8 +96,8 @@ const eventJsonLd = {
     address: {
       '@type': 'PostalAddress',
       streetAddress: eventConfig.venue.addressLines.join(', '),
-      addressLocality: 'Hyderabad',
-      addressRegion: 'Telangana',
+      addressLocality: 'Bengaluru',
+      addressRegion: 'Karnataka',
       addressCountry: 'IN',
     },
   },

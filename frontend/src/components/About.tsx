@@ -28,6 +28,10 @@ import { Lotus, GoldDivider } from './Ornaments';
 const ABOUT_BACKGROUND = '/aboutbackgrounimg1.png';
 const ABOUT_IMAGE_RATIO = '2116 / 743';
 
+/** Upright counterpart for phones/tablets, 941 x 1672 - same temple photo up
+ *  top, with its own generous cream field below for the text panel. */
+const ABOUT_MOBILE = '/aboutbackgrounimg1Mobile.png';
+
 /** Cream sampled from the artwork's own parchment, so the stacked panel below
  *  the image on phones continues it seamlessly. */
 const ARTWORK_CREAM = '#fbe4bf';
@@ -95,7 +99,9 @@ function AboutContent({ compact = false }: { compact?: boolean }) {
           than drifting across the full width. */}
       <ul
         className={`grid grid-cols-2 border-t border-gold/25 sm:grid-cols-4 ${
-          compact ? 'mt-3 gap-x-2 gap-y-4 pt-3 xl:mt-4 xl:gap-x-3 xl:pt-4' : 'mt-6 gap-x-3 gap-y-5 pt-5'
+          compact
+            ? 'mt-3 gap-x-2 gap-y-4 pt-3 xl:mt-4 xl:gap-x-3 xl:pt-4'
+            : 'mt-4 gap-x-2 gap-y-3 pt-4 sm:mt-6 sm:gap-x-3 sm:gap-y-5 sm:pt-5'
         }`}
       >
         {PILLARS.map((pillar) => (
@@ -104,7 +110,9 @@ function AboutContent({ compact = false }: { compact?: boolean }) {
           <li key={pillar.title} className="flex flex-col items-center gap-2 text-center">
             <span
               className={`grid shrink-0 place-items-center rounded-full border border-gold/45 bg-gradient-to-br from-cream to-ivory shadow-sm ${
-                compact ? 'h-11 w-11 text-xl xl:h-12 xl:w-12 xl:text-2xl' : 'h-12 w-12 text-2xl'
+                compact
+                  ? 'h-11 w-11 text-xl xl:h-12 xl:w-12 xl:text-2xl'
+                  : 'h-9 w-9 text-lg sm:h-12 sm:w-12 sm:text-2xl'
               }`}
               aria-hidden="true"
             >
@@ -112,7 +120,7 @@ function AboutContent({ compact = false }: { compact?: boolean }) {
             </span>
             <span
               className={`font-display font-semibold leading-tight tracking-[0.04em] text-burgundy uppercase ${
-                compact ? 'text-[0.66rem] xl:text-[0.76rem]' : 'text-[0.78rem]'
+                compact ? 'text-[0.66rem] xl:text-[0.76rem]' : 'text-[0.66rem] sm:text-[0.78rem]'
               }`}
             >
               {pillar.title}
@@ -131,7 +139,7 @@ function Panel({ children }: { children: ReactNode }) {
 export default function About() {
   return (
     <section id="about" className="relative overflow-hidden" style={{ backgroundColor: ARTWORK_CREAM }}>
-      <div className="relative w-full" style={{ aspectRatio: ABOUT_IMAGE_RATIO }}>
+      <div className="relative hidden w-full lg:block" style={{ aspectRatio: ABOUT_IMAGE_RATIO }}>
         <Image
           src={ABOUT_BACKGROUND}
           alt="Devotees seated together in a temple, chanting the Lalitha Sahasranamam before the Goddess"
@@ -154,9 +162,33 @@ export default function About() {
         </div>
       </div>
 
-      {/* Stacked content - phones and small tablets */}
+      {/* Phones and small tablets. The full artwork is 941 x 1672, but the
+          photograph itself only fills the top ~700px of that - the rest is a
+          vast built-in cream field with nothing on it. Showing the artwork
+          whole (its own ratio) rendered that empty field as a huge blank gap
+          before the actual text ever started. Cropping to a 941:720 window
+          instead keeps just the photograph, anchored to the top so nothing of
+          it is lost, and the real text panel picks up immediately after. */}
       <div className="lg:hidden" style={{ backgroundColor: ARTWORK_CREAM }}>
-        <div className="shell py-9 text-center">
+        <div className="relative w-full" style={{ aspectRatio: '941 / 720' }}>
+          <Image
+            src={ABOUT_MOBILE}
+            alt="Devotees seated together in a temple, chanting the Lalitha Sahasranamam before the Goddess"
+            fill
+            loading="lazy"
+            sizes="100vw"
+            className="object-cover object-top"
+          />
+          {/* Fades the crop's lower edge into ARTWORK_CREAM, so the panel
+              below picks up as a continuation, not a new block. */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-16"
+            style={{ background: `linear-gradient(to bottom, transparent, ${ARTWORK_CREAM})` }}
+            aria-hidden="true"
+          />
+        </div>
+
+        <div className="shell -mt-px pb-9 text-center">
           <Reveal>
             <Panel>
               <AboutContent />

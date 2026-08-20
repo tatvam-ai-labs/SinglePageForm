@@ -10,23 +10,46 @@ import SectionHeading from './SectionHeading';
 import Reveal from './Reveal';
 import { GoldDivider } from './Ornaments';
 
+// Filtered rather than always shown: a field the organisers have not filled
+// in yet (landmark / metro / bus stop) is an empty string, and an empty row
+// with just a label looked like a mistake rather than information withheld.
 const TRAVEL = [
   { icon: '📍', label: 'Landmark', value: eventConfig.venue.landmark },
   { icon: '🚗', label: 'Parking', value: eventConfig.venue.parking },
   { icon: '🚇', label: 'Nearest Metro', value: eventConfig.venue.metro },
   { icon: '🚌', label: 'Nearest Bus Stop', value: eventConfig.venue.busStop },
-];
+].filter((row) => row.value);
 
 export default function Venue() {
   return (
-    <section id="venue" className="section bg-sanctum">
-      <div className="shell">
+    <section id="venue" className="section relative overflow-hidden bg-sanctum">
+      {/* Wide artwork for laptops/desktops, upright artwork for phones/tablets. */}
+      <Image
+        src="/venueAndLocationBigScreen.png"
+        alt=""
+        fill
+        loading="lazy"
+        sizes="100vw"
+        className="hidden object-cover object-center lg:block"
+      />
+      <Image
+        src="/venueAndLocationSmallScreen.png"
+        alt=""
+        fill
+        loading="lazy"
+        sizes="100vw"
+        className="object-cover object-center lg:hidden"
+      />
+      {/* Light wash so the ivory cards keep their contrast over the artwork. */}
+      <div className="absolute inset-0 bg-ivory/70" aria-hidden="true" />
+
+      <div className="shell relative">
         <SectionHeading title="VENUE & LOCATION" />
 
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-stretch lg:gap-8">
           {/* ------------------------- Address ------------------------- */}
-          <Reveal>
-            <div className="sacred-card gold-frame overflow-hidden">
+          <Reveal className="h-full">
+            <div className="sacred-card gold-frame flex h-full flex-col overflow-hidden">
               {eventConfig.venue.photo && (
                 <div className="relative aspect-[16/9] w-full border-b border-gold/30">
                   <Image
@@ -51,7 +74,6 @@ export default function Venue() {
                       {line}
                     </span>
                   ))}
-                  <span className="mt-1 block text-ink-soft">{eventConfig.venue.city}</span>
                 </address>
 
                 <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-6 w-full">
@@ -80,14 +102,17 @@ export default function Venue() {
           </Reveal>
 
           {/* --------------------------- Map --------------------------- */}
-          <Reveal delay={120}>
-            <div className="sacred-card overflow-hidden p-2">
+          <Reveal delay={120} className="h-full">
+            {/* No padding here - a p-2 used to leave an ivory ring between the
+                gold border and the map, and the fixed height ran taller than
+                the address card. h-full now matches whichever card is taller. */}
+            <div className="sacred-card h-full overflow-hidden">
               <iframe
                 src={mapEmbedUrl}
                 title={`Map showing ${eventConfig.venue.name}, ${eventConfig.venue.city}`}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-[22rem] w-full rounded-xl border-0 sm:h-[26rem] lg:h-[34rem]"
+                className="block h-64 w-full border-0 sm:h-80 lg:h-full"
                 allowFullScreen
               />
             </div>

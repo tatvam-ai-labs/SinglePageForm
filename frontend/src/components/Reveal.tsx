@@ -3,21 +3,35 @@
 /**
  * Reveal
  * ---------------------------------------------------------------------------
- * Fades content upward the first time it scrolls into view, using a single
- * shared IntersectionObserver. No animation library, ~1KB, and it degrades to
+ * Reveals content the first time it scrolls into view, using an
+ * IntersectionObserver. No animation library, ~1KB, and it degrades to
  * "always visible" when JavaScript is off or the visitor prefers reduced motion.
+ *
+ * `from` picks the direction it travels in: the default 'up' is the page-wide
+ * behaviour, while 'left' / 'right' let a column of cards arrive from
+ * alternating sides, and 'zoom' eases one up from slightly smaller.
  */
 import { useEffect, useRef, type ElementType, type ReactNode } from 'react';
+
+export type RevealFrom = 'up' | 'left' | 'right' | 'zoom';
 
 interface RevealProps {
   children: ReactNode;
   /** Stagger, in milliseconds, so cards in a grid arrive one after another. */
   delay?: number;
+  /** Where the content travels in from. Defaults to 'up'. */
+  from?: RevealFrom;
   className?: string;
   as?: ElementType;
 }
 
-export default function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: RevealProps) {
+export default function Reveal({
+  children,
+  delay = 0,
+  from = 'up',
+  className = '',
+  as: Tag = 'div',
+}: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -41,7 +55,9 @@ export default function Reveal({ children, delay = 0, className = '', as: Tag = 
           observer.unobserve(entry.target); // reveal once, then stop watching
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+      // A card counts as "arrived" as soon as its top edge is comfortably in
+      // view, so a tall card does not wait until it is 12% visible.
+      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
     );
 
     observer.observe(node);
@@ -51,7 +67,7 @@ export default function Reveal({ children, delay = 0, className = '', as: Tag = 
   return (
     <Tag
       ref={ref}
-      className={`reveal ${className}`}
+      className={`reveal${from === 'up' ? '' : ` reveal-${from}`} ${className}`}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

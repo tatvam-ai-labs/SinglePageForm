@@ -86,24 +86,19 @@ export const config = {
     name: str(process.env.EVENT_NAME, 'Sri Lalitha Sahasranama Parayana Mahotsavam'),
     // ISO date (YYYY-MM-DD). Leave EVENT_DATES empty for a single-date event.
     dates: list(process.env.EVENT_DATES, [str(process.env.EVENT_DATE, '2026-09-20')]),
-    venue: str(process.env.EVENT_VENUE, 'RBT Ground, Hyderabad'),
+    venue: str(process.env.EVENT_VENUE, 'RBI Layout, J.P. Nagar, Bengaluru'),
     registrationIdPrefix: str(process.env.REGISTRATION_ID_PREFIX, 'LSP'),
     minParticipants: int(process.env.MIN_PARTICIPANTS, 1),
     maxParticipants: int(process.env.MAX_PARTICIPANTS, 20),
     sittingOptions: optionList(process.env.SITTING_OPTIONS, ['Batch 1', 'Batch 2', 'Batch 3', 'No Preference']),
-    languageOptions: optionList(process.env.LANGUAGE_OPTIONS, [
-      'Telugu',
-      'Sanskrit',
-      'English Transliteration',
-      'Other',
-    ]),
+    languageOptions: optionList(process.env.LANGUAGE_OPTIONS, ['Hindi', 'English', 'Kannada']),
     attendanceOptions: optionList(process.env.ATTENDANCE_OPTIONS, [
       'Yes, I will attend',
       'Not Sure',
       'Unable to Attend',
     ]),
-    // Set to true only if the organiser genuinely needs an ID reference.
-    idProofRequired: bool(process.env.ID_PROOF_REQUIRED, false),
+    // Voter ID / ID proof is required for venue entry verification.
+    idProofRequired: bool(process.env.ID_PROOF_REQUIRED, true),
   },
 };
 

@@ -8,20 +8,27 @@
  * directly below the header - not an inset artwork panel sitting on a
  * separately-coloured (maroon/red) backdrop.
  *
- * The band's CSS aspect-ratio is locked to the source image's own ratio
- * (2172 x 724, i.e. 3:1), so at every viewport width the box is exactly tall
- * enough for the image to fill it completely: nothing is ever cropped and
- * nothing is ever letterboxed. `max-h-[65vh]` is a safety ceiling for
- * unusually short/wide viewports; it does not bind on ordinary phones,
- * laptops or desktops.
+ * Two artworks, one per screen shape:
  *
- * Because the image already carries its own dark gradient across its
- * right-hand two-thirds, the heading/event-card/CTA are overlaid directly on
- * top of it on laptop and desktop (where that region is wide and tall enough
- * to hold them). On phones the same band is much shorter, so the content
- * flows directly beneath the image instead, in a panel coloured to match the
- * image's own dark tone - never the brighter maroon used elsewhere on the
- * page - so the two feel like one continuous scene, not a card on a backdrop.
+ *   backgroungImgHero.png     2172 x 724  - laptops/desktops (lg+). A 3:1
+ *                             banner with the Goddess on the left and a dark
+ *                             gradient across the right two-thirds, where the
+ *                             heading/event-card/CTA sit.
+ *   backgrounHomeMobile.png    941 x 1672 - phones/tablets (below lg). The
+ *                             same portrait upright, with a huge dark field
+ *                             below her - far more than a phone needs.
+ *
+ * The desktop band's CSS aspect-ratio is locked to that artwork's own ratio,
+ * so it is always exactly tall enough to show the banner whole - nothing
+ * cropped, nothing letterboxed.
+ *
+ * The mobile artwork gets the same crop-then-continue treatment as every
+ * other section's upright artwork on this site: showing it whole (its own
+ * ratio) would put nearly a thousand pixels of empty dark field before the
+ * content ever started, so it is cropped to just the Goddess (941:870) and
+ * the content panel continues on a flat tone sampled from that same dark
+ * field - never the brighter maroon used elsewhere - so image and panel read
+ * as one continuous scene.
  */
 import type { CSSProperties, ReactNode } from 'react';
 import Image from 'next/image';
@@ -36,13 +43,20 @@ const STEP = {
   title: 1150,
 } as const;
 
-/** The source artwork is exactly 2172 x 724 - a 3:1 banner. */
+/** The desktop artwork is exactly 2172 x 724 - a 3:1 banner. */
 const HERO_IMAGE_RATIO = '2172 / 724';
 
-/** A near-black tone sampled from the artwork's own right-hand edge, used
- *  instead of the site's brighter maroon so the image and its surrounding
- *  panels read as one continuous scene. */
+/** Upright counterpart for phones/tablets - same Goddess, full portrait. */
+const HERO_IMAGE_MOBILE = '/backgrounHomeMobile.png';
+
+/** A near-black tone sampled from the desktop artwork's own right-hand edge,
+ *  used instead of the site's brighter maroon so the image and its
+ *  surrounding panels read as one continuous scene. */
 const IMAGE_DARK = '#0c0203';
+
+/** Sampled from the mobile artwork's own dark field, just past the Goddess -
+ *  a touch warmer than IMAGE_DARK, since it comes from a different file. */
+const IMAGE_DARK_MOBILE = '#260006';
 
 /** Heading + event card + CTA, shared between the overlay and stacked layouts. */
 function HeroContent({ compact = false }: { compact?: boolean }) {
@@ -152,7 +166,7 @@ export default function Hero() {
             cap): capping height on a short viewport would leave the image
             narrower than the screen, exposing the section background on
             either side, which is exactly what must never happen here. */}
-        <div className="relative w-full" style={{ aspectRatio: HERO_IMAGE_RATIO }}>
+        <div className="relative hidden w-full lg:block" style={{ aspectRatio: HERO_IMAGE_RATIO }}>
           {eventConfig.heroImage ? (
             <Image
               src={eventConfig.heroImage}
@@ -168,6 +182,12 @@ export default function Hero() {
             </div>
           )}
 
+          {/* Scoped to the banner itself - the section-wide GoldenParticles
+              below is diluted across the whole (much taller) section on
+              phones, so the Goddess needs her own layer to keep the sparkle
+              visible right where she is. */}
+          <GoldenParticles />
+
           {/* Overlay content - laptop and desktop only, over the image's own
               dark right-hand region */}
           <div className="absolute inset-y-0 right-0 hidden w-1/2 flex-col justify-center px-6 sm:px-10 lg:flex">
@@ -177,11 +197,45 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Stacked content - phones and small tablets, flows directly beneath
-            the image in a panel matching its own dark tone (never the
-            brighter maroon used elsewhere), so the two read as one scene. */}
-        <div className="lg:hidden" style={{ backgroundColor: IMAGE_DARK }}>
-          <div className="shell py-8 text-center sm:py-9">
+        {/* Phones and small tablets: the upright artwork, cropped to just the
+            Goddess (941:870, past her lotus base and its lamps) rather than
+            her artwork's own 941:1672 shape, which would show her entire
+            near-empty dark field before any content appeared. The content
+            panel picks up right after on that same dark tone. */}
+        <div className="lg:hidden" style={{ backgroundColor: IMAGE_DARK_MOBILE }}>
+          <div className="relative w-full" style={{ aspectRatio: '941 / 870' }}>
+            {eventConfig.heroImage ? (
+              <Image
+                src={HERO_IMAGE_MOBILE}
+                alt="Goddess Sri Lalitha Tripurasundari seated on a lotus, surrounded by brass lamps within a temple arch"
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-top"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center p-4">
+                <DeviArtwork className="h-full max-h-full w-auto" />
+              </div>
+            )}
+
+            {/* Its own particle layer, for the same reason as the desktop
+                banner above - this crop is short and needs the sparkle
+                visible within it, not diluted across the whole section.
+                "sides" keeps the drift along her left and right rather than
+                crossing her face, and lets it climb further up the crop. */}
+            <GoldenParticles variant="sides" />
+
+            {/* Fades the crop's lower edge into IMAGE_DARK_MOBILE, so the
+                panel below picks up as a continuation, not a new block. */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-16"
+              style={{ background: `linear-gradient(to bottom, transparent, ${IMAGE_DARK_MOBILE})` }}
+              aria-hidden="true"
+            />
+          </div>
+
+          <div className="shell -mt-px py-8 text-center sm:py-9">
             <div className="mx-auto flex max-w-md flex-col items-center text-center [&>*]:mx-auto">
               <HeroContent />
             </div>

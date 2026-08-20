@@ -3,9 +3,10 @@
 /**
  * SiteHeader
  * ---------------------------------------------------------------------------
- * Transparent over the hero, then settles into a solid burgundy bar with a gold
- * hairline once the visitor scrolls. Inline links on desktop, a slide-in drawer
- * behind the hamburger on phones.
+ * A solid burgundy bar with a gold hairline, fixed to the top at every scroll
+ * position - it never fades out over the hero, because a transparent bar there
+ * left visitors unsure whether the site had navigation at all. Inline links on
+ * desktop, a slide-in drawer behind the hamburger on phones.
  */
 import { useEffect, useState } from 'react';
 import { eventConfig } from '@/lib/eventConfig';
@@ -47,16 +48,18 @@ export default function SiteHeader() {
 
   return (
     <>
+      {/* Solid from the first paint, not just after scrolling: over the hero a
+          transparent bar read as "no navigation", so the bar is always there and
+          only its shadow deepens once the page moves under it. The hero carries
+          a matching pt-[69px] so nothing is ever hidden behind it. */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? 'border-b border-gold/30 bg-burgundy-deep/95 backdrop-blur-md shadow-[0_10px_30px_-20px_#000]'
-            : 'border-b border-transparent bg-transparent'
+        className={`fixed inset-x-0 top-0 z-50 border-b border-gold/30 bg-burgundy-deep/95 backdrop-blur-md transition-shadow duration-500 ${
+          scrolled ? 'shadow-[0_10px_30px_-20px_#000]' : 'shadow-none'
         }`}
       >
-        <div className="shell flex items-center justify-between gap-4 py-3">
-          <a href="#home" className="group flex items-center gap-2.5" aria-label={`${eventConfig.shortTitle} - home`}>
-            <OmMark className="h-10 w-10 text-lg transition-transform duration-500 group-hover:scale-105" />
+        <div className="shell flex h-[69px] flex-nowrap items-center justify-between gap-3 py-0">
+          <a href="#home" className="group flex shrink-0 items-center gap-2.5" aria-label={`${eventConfig.shortTitle} - home`}>
+            <OmMark className="h-9 w-9 shrink-0 text-lg transition-transform duration-500 group-hover:scale-105 sm:h-10 sm:w-10" />
             <span className="leading-tight">
               <span className="block font-display text-[0.95rem] font-semibold tracking-[0.14em] text-gold-bright sm:text-base">
                 {eventConfig.shortTitle}
@@ -68,17 +71,20 @@ export default function SiteHeader() {
           </a>
 
           {/* Desktop navigation */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden flex-nowrap items-center gap-0.5 lg:flex xl:gap-1" aria-label="Primary">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="relative rounded-full px-3.5 py-2 text-[0.8rem] font-medium tracking-[0.1em] text-cream/80 uppercase transition-colors duration-300 hover:text-gold-bright focus-visible:text-gold-bright"
+                className="relative rounded-full px-2 py-2 text-[0.68rem] font-medium tracking-[0.06em] whitespace-nowrap text-cream/80 uppercase transition-colors duration-300 hover:text-gold-bright focus-visible:text-gold-bright xl:px-3.5 xl:text-[0.8rem] xl:tracking-[0.1em]"
               >
                 {link.label}
               </a>
             ))}
-            <a href="#registration" className="btn btn-gold ml-2 !min-h-[2.75rem] !px-5 !text-[0.72rem]">
+            <a
+              href="#registration"
+              className="btn btn-gold ml-1.5 shrink-0 !min-h-[2.4rem] !px-3.5 !text-[0.62rem] whitespace-nowrap xl:ml-2 xl:!min-h-[2.75rem] xl:!px-5 xl:!text-[0.72rem]"
+            >
               Register
             </a>
           </nav>

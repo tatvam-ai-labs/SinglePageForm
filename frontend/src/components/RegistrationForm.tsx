@@ -27,6 +27,7 @@ import SectionHeading from './SectionHeading';
 import Reveal from './Reveal';
 import SuccessModal from './SuccessModal';
 import { Field, errorProps } from './FormField';
+import Select from './Select';
 import { Lotus, SriChakra } from './Ornaments';
 
 const EMPTY_FORM: RegistrationPayload = {
@@ -95,10 +96,24 @@ export default function RegistrationForm() {
     setFormError('');
   };
 
+  /**
+   * Step the participant count. The new value is derived inside the state
+   * updater, not from the render's `values`, so two quick taps on + both count
+   * instead of the second one being computed from a stale number.
+   */
   const stepParticipants = (delta: number) => {
-    const current = Number(values.participants) || options.minParticipants;
-    const next = Math.min(Math.max(current + delta, options.minParticipants), options.maxParticipants);
-    setField('participants', next);
+    setValues((current) => {
+      const now = Number(current.participants) || options.minParticipants;
+      const next = Math.min(Math.max(now + delta, options.minParticipants), options.maxParticipants);
+      return { ...current, participants: next };
+    });
+    setErrors((current) => {
+      if (!current.participants) return current;
+      const next = { ...current };
+      delete next.participants;
+      return next;
+    });
+    setFormError('');
   };
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -238,40 +253,28 @@ export default function RegistrationForm() {
                       {...errorProps('eventDate', errors.eventDate, 'hint')}
                     />
                   ) : (
-                    <select
+                    <Select
                       id="eventDate"
                       name="eventDate"
-                      className="field-input"
+                      placeholder="Select Date"
+                      options={options.dates}
                       value={values.eventDate}
-                      onChange={(event) => setField('eventDate', event.target.value)}
+                      onChange={(next) => setField('eventDate', next)}
                       {...errorProps('eventDate', errors.eventDate)}
-                    >
-                      <option value="">Select Date</option>
-                      {options.dates.map((date) => (
-                        <option key={date} value={date}>
-                          {date}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   )}
                 </Field>
 
                 <Field id="sittingPreference" label="Sitting Preference" required error={errors.sittingPreference}>
-                  <select
+                  <Select
                     id="sittingPreference"
                     name="sittingPreference"
-                    className="field-input"
+                    placeholder="Select Sitting / Batch"
+                    options={options.sittingOptions}
                     value={values.sittingPreference}
-                    onChange={(event) => setField('sittingPreference', event.target.value)}
+                    onChange={(next) => setField('sittingPreference', next)}
                     {...errorProps('sittingPreference', errors.sittingPreference)}
-                  >
-                    <option value="">Select Sitting / Batch</option>
-                    {options.sittingOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </Field>
 
                 {/* Optional unless the organisers switch it on, and we always
@@ -330,21 +333,15 @@ export default function RegistrationForm() {
                 </Field>
 
                 <Field id="language" label="Language to Read" required error={errors.language}>
-                  <select
+                  <Select
                     id="language"
                     name="language"
-                    className="field-input"
+                    placeholder="Select Language"
+                    options={options.languageOptions}
                     value={values.language}
-                    onChange={(event) => setField('language', event.target.value)}
+                    onChange={(next) => setField('language', next)}
                     {...errorProps('language', errors.language)}
-                  >
-                    <option value="">Select Language</option>
-                    {options.languageOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </Field>
 
                 <Field
@@ -353,21 +350,15 @@ export default function RegistrationForm() {
                   required
                   error={errors.attendanceConfirmation}
                 >
-                  <select
+                  <Select
                     id="attendanceConfirmation"
                     name="attendanceConfirmation"
-                    className="field-input"
+                    placeholder="Select"
+                    options={options.attendanceOptions}
                     value={values.attendanceConfirmation}
-                    onChange={(event) => setField('attendanceConfirmation', event.target.value)}
+                    onChange={(next) => setField('attendanceConfirmation', next)}
                     {...errorProps('attendanceConfirmation', errors.attendanceConfirmation)}
-                  >
-                    <option value="">Select</option>
-                    {options.attendanceOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </Field>
 
                 {/* Row 4 - Number of participants / Remarks (spans the remaining two columns) */}

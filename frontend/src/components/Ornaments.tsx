@@ -253,32 +253,80 @@ const PARTICLES = Array.from({ length: 18 }, (_, i) => {
   const seed = (i * 9301 + 49297) % 233280;
   const rand = seed / 233280;
   return {
+    // Starting position is low in the panel - near the bottom third - since
+    // every particle only ever travels upward from here before fading out.
     left: `${(i * 5.7 + rand * 8) % 96}%`,
-    top: `${(i * 11.3 + rand * 14) % 88}%`,
+    top: `${55 + ((i * 11.3 + rand * 14) % 40)}%`,
     size: 2 + ((i * 3) % 4),
-    delay: `${(i * 0.63) % 6}s`,
-    duration: `${7 + ((i * 1.7) % 6)}s`,
-    opacity: 0.25 + ((i % 5) * 0.13),
+    delay: `${(i * 0.71) % 8}s`,
+    duration: `${6.5 + ((i * 1.7) % 6)}s`,
+    // How far each drifts before it disappears, and how bright it gets at
+    // its brightest - varied per particle so the drift never looks uniform.
+    rise: -(90 + ((i * 17) % 90)),
+    peakOpacity: 0.55 + ((i % 5) * 0.1),
   };
 });
 
-export function GoldenParticles({ className = '' }: { className?: string }) {
+/**
+ * Same drift, but kept off a centred subject (the Goddess on the Hero banner):
+ * alternating particles sit in the left and right quarters instead of
+ * spreading across the full width, start higher up, and travel further, so
+ * they read along both sides of her rather than across her face.
+ */
+const SIDE_PARTICLES = Array.from({ length: 18 }, (_, i) => {
+  const seed = (i * 9301 + 49297) % 233280;
+  const rand = seed / 233280;
+  const onLeft = i % 2 === 0;
+  const edge = (i * 3.7 + rand * 7) % 26; // 0% - 26%, from whichever edge
+  return {
+    left: onLeft ? `${edge}%` : `${100 - edge}%`,
+    top: `${30 + ((i * 11.3 + rand * 14) % 55)}%`,
+    size: 2 + ((i * 3) % 4),
+    delay: `${(i * 0.71) % 8}s`,
+    duration: `${6.5 + ((i * 1.7) % 6)}s`,
+    rise: -(140 + ((i * 17) % 120)),
+    peakOpacity: 0.55 + ((i % 5) * 0.1),
+  };
+});
+
+/**
+ * Small embers that drift slowly upward out of the dark and fade before they
+ * reach the top - never bobbing in place - so the loop reads as new ones
+ * continuously rising from below rather than the same dots reappearing.
+ * Gold suits every dark maroon panel on the site (footer, hero, contact),
+ * which is the only background this is meant to sit on.
+ *
+ * `variant="sides"` keeps the drift along the left and right edges and lets
+ * it climb higher, for placing over a centred subject such as the Hero
+ * banner's Goddess, where the default spread would drift across her.
+ */
+export function GoldenParticles({
+  className = '',
+  variant = 'default',
+}: {
+  className?: string;
+  variant?: 'default' | 'sides';
+}) {
+  const particles = variant === 'sides' ? SIDE_PARTICLES : PARTICLES;
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
-      {PARTICLES.map((p, i) => (
+      {particles.map((p, i) => (
         <span
           key={i}
-          className="absolute rounded-full bg-gold-bright blur-[0.5px] animate-float-slow"
-          style={{
-            left: p.left,
-            top: p.top,
-            width: p.size,
-            height: p.size,
-            opacity: p.opacity,
-            animationDelay: p.delay,
-            animationDuration: p.duration,
-            boxShadow: '0 0 8px 1px rgba(242, 199, 92, 0.7)',
-          }}
+          className="absolute rounded-full bg-gold-bright blur-[0.5px] animate-rise-fade"
+          style={
+            {
+              left: p.left,
+              top: p.top,
+              width: p.size,
+              height: p.size,
+              animationDelay: p.delay,
+              animationDuration: p.duration,
+              boxShadow: '0 0 8px 1px rgba(242, 199, 92, 0.7)',
+              '--rise': `${p.rise}px`,
+              '--peak-opacity': p.peakOpacity,
+            } as CSSProperties
+          }
         />
       ))}
     </div>

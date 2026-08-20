@@ -8,6 +8,12 @@
  * Panels below the fold are only rendered once they approach the viewport
  * (IntersectionObserver), and real photographs use native lazy loading, so the
  * page stays fast on a mobile connection opened from WhatsApp.
+ *
+ * The supplied photographs are landscape (3:2), not square, so they sit on
+ * `object-contain` inside the square tile - the whole photograph is always
+ * visible, nothing is ever cropped off its sides. The tile's own maroon
+ * fills the letterboxed strip that leaves above and below it, matching the
+ * site's theme rather than showing as a blank gap.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
@@ -63,7 +69,7 @@ export default function Gallery() {
         fill
         loading="lazy"
         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-        className="object-cover transition-transform duration-700 group-hover:scale-105"
+        className="object-contain transition-transform duration-700 group-hover:scale-105"
       />
     ) : (
       <GalleryArt variant={item.art} />
@@ -80,7 +86,7 @@ export default function Gallery() {
               <button
                 type="button"
                 onClick={() => setActive(items.indexOf(item))}
-                className="group relative block aspect-square w-full overflow-hidden rounded-2xl border border-gold/45 shadow-sacred transition-all duration-500 hover:-translate-y-1 hover:border-gold hover:shadow-sacred-lg"
+                className="group relative block aspect-square w-full overflow-hidden rounded-2xl border border-gold/45 bg-burgundy-deep shadow-sacred transition-all duration-500 hover:-translate-y-1 hover:border-gold hover:shadow-sacred-lg"
                 aria-label={`Open image: ${item.caption}`}
               >
                 {renderTile(item)}
@@ -95,7 +101,7 @@ export default function Gallery() {
           ))}
         </div>
 
-        {(!showAll && items.length > 6) || eventConfig.morePhotosUrl ? (
+        {items.length > 6 || eventConfig.morePhotosUrl ? (
           <Reveal className="mt-9 text-center" delay={120}>
             {eventConfig.morePhotosUrl ? (
               <a
@@ -106,6 +112,20 @@ export default function Gallery() {
               >
                 View More Photos
               </a>
+            ) : showAll ? (
+              // Collapses back to the first six and returns the section
+              // heading into view, so the visitor is not left scrolled past a
+              // gallery that just shrank beneath them.
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAll(false);
+                  document.getElementById('gallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="btn btn-outline"
+              >
+                View Less Photos
+              </button>
             ) : (
               <button type="button" onClick={() => setShowAll(true)} className="btn btn-outline">
                 View More Photos
@@ -140,7 +160,7 @@ export default function Gallery() {
             className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-gold/50 shadow-sacred-lg"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="relative aspect-square w-full">{renderTile(items[active])}</div>
+            <div className="relative aspect-square w-full bg-burgundy-deep">{renderTile(items[active])}</div>
           </div>
 
           <p className="mt-4 text-center font-serif text-lg text-gold-pale">{items[active].caption}</p>

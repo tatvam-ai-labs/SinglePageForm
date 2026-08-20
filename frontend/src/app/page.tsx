@@ -24,7 +24,6 @@ import RegistrationForm from '@/components/RegistrationForm';
 import Gallery from '@/components/Gallery';
 import WhyParticipate from '@/components/WhyParticipate';
 import Venue from '@/components/Venue';
-import Instructions from '@/components/Instructions';
 import ContactSocial from '@/components/ContactSocial';
 import SiteFooter from '@/components/SiteFooter';
 import FloatingActions from '@/components/FloatingActions';
@@ -51,7 +50,6 @@ export default function HomePage() {
         <Gallery />
         <WhyParticipate />
         <Venue />
-        <Instructions />
         <ContactSocial />
       </main>
 
