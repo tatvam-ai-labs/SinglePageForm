@@ -65,11 +65,36 @@ const GURUJI_PHOTO = '/guruji.jpg';
 function HeroContent({ compact = false }: { compact?: boolean }) {
   return (
     <>
-      {/* Phones only - the desktop overlay column is left-aligned throughout,
-          and this badge only ever reads well centred, so it would sit oddly
-          against that column rather than the stacked mobile layout it was
-          made for. */}
-      {!compact && (
+      {compact ? (
+        /* Laptop/desktop overlay: the column is short (its height follows the
+           3:1 banner) and everything below is left-aligned, so this is a
+           compact horizontal badge rather than the large stacked mobile
+           version - it needs to earn its space without pushing the heading
+           and event card out of the band. */
+        <div className="mb-2 flex items-center gap-3.5 xl:mb-4">
+          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-gold/70 shadow-[0_0_12px_-3px_rgba(242,199,92,0.65)] xl:h-24 xl:w-24 2xl:h-28 2xl:w-28">
+            <Image src={GURUJI_PHOTO} alt="Guru Murthy Guruji" fill sizes="112px" className="object-cover" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-serif text-[0.6rem] tracking-[0.16em] text-gold-pale/70 uppercase xl:text-[0.78rem]">
+              Organised by
+            </p>
+            <p className="heading-sacred text-[0.85rem] leading-tight text-gold-leaf xl:text-2xl 2xl:text-3xl">
+              Sri Rama Charity Trust
+            </p>
+            {/* At lg the name stays inline with "Divine Presence of" - there is
+                only ~330px of banner height to work with at that width, not
+                enough for a second, much bigger line. From xl the banner is
+                tall enough, so it drops to its own larger line. */}
+            <p className="mt-0.5 font-serif text-[0.62rem] italic text-gold-pale/85 xl:text-base">
+              Divine Presence of{' '}
+              <span className="heading-sacred inline text-[0.8rem] text-cream xl:mt-0.5 xl:block xl:text-xl 2xl:text-2xl">
+                Pujya Sri Gurumurthy Guruji
+              </span>
+            </p>
+          </div>
+        </div>
+      ) : (
         <div className="flex flex-col items-center">
           <p className="font-serif text-xs tracking-[0.2em] text-gold-pale/70 uppercase">Organised by</p>
           <p className="heading-sacred mt-0.5 text-2xl leading-[1.16] text-gold-leaf sm:text-3xl">
@@ -219,8 +244,13 @@ export default function Hero() {
 
           {/* Overlay content - laptop and desktop only, over the image's own
               dark right-hand region */}
-          <div className="absolute inset-y-0 right-0 hidden w-1/2 flex-col justify-center px-6 sm:px-10 lg:flex">
-            <Step step={STEP.title} className="max-w-lg">
+          <div className="absolute inset-y-0 right-0 hidden w-1/2 flex-col justify-center px-6 sm:px-10 lg:flex lg:pt-1 xl:justify-start xl:pt-4 2xl:pt-10">
+            {/* max-w-lg kept the badge row (previous edit) capped at 512px,
+                well short of the column's real ~700px+ width, so "Sri Rama
+                Charity Trust" wrapped even where there was visibly room for
+                it - widening this at xl/2xl, where the badge text also grows
+                largest, fixes that without loosening the cap on phones/lg. */}
+            <Step step={STEP.title} className="max-w-lg xl:max-w-xl 2xl:max-w-2xl">
               <HeroContent compact />
             </Step>
           </div>
